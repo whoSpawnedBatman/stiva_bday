@@ -354,21 +354,26 @@ body #sky #air { z-index:2; pointer-events:none; }
 body #sky #landscape { pointer-events:none; }
 @media (max-width:760px) and (orientation:portrait) {
   body #sky {
-    background:radial-gradient(ellipse at 70% 27%,#4a315f80,transparent 48%),
-      linear-gradient(#0c1029 0%,#211b41 40%,#694465 76%,#211735);
+    background:radial-gradient(ellipse at 50% 28%,#3b245266,transparent 62%),
+      linear-gradient(180deg,#0c0b22 0%,#1a1336 46%,#35204a 78%,#1a112a 100%);
   }
   body #sky #landscape {
-    width:100%; left:0; bottom:0; height:60vh;
-    height:min(65lvh,116vw);
-    object-fit:cover; object-position:center bottom;
-    -webkit-mask-image:linear-gradient(transparent,#000 38%);
-    mask-image:linear-gradient(transparent,#000 38%);
+    position:absolute;
+    width:100%;
+    height:auto;
+    min-height:0;
+    left:0;
+    right:0;
+    bottom:0;
+    object-fit:contain;
+    object-position:center bottom;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 18%);
+    mask-image:linear-gradient(180deg,transparent 0%,#000 18%);
   }
   body #sky:after {
-    background:radial-gradient(ellipse 58% 52% at 50% 60%,#100d2e77,transparent),
-      linear-gradient(transparent 65%,#130d2799);
+    background:linear-gradient(180deg,transparent 0%,transparent 60%,#0f0a2240 100%);
   }
-  body.story #sky:after { background-color:#120d2c52; }
+  body.story #sky:after { background-color:#120d2c42; }
   #collection button, #greeting h2, #intro .sub, #progress {
     text-shadow:0 2px 5px #130b27,0 1px 15px #0d0722;
   }
