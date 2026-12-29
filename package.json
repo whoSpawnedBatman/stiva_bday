@@ -1,0 +1,5 @@
+{
+  "name":"stiva-birthday",
+  "private":true,
+  "scripts":{"build":"node src/compile.cjs","start":"node src/compile.cjs && node preview.cjs"}
+}

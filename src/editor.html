@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stiva’s mixtape · Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151329;color:#ffefe0;font:16px/1.5 'Segoe UI',system-ui,sans-serif}main{display:grid;grid-template-columns:minmax(384px,35%) 1fr;min-height:100vh}aside{padding:30px 26px;background:#221d33;border-right:1px solid #ffe1dc35}
+h1,h2,summary{font:italic 36px Georgia,serif;color:#ffd1ca;margin:0 0 10px}h2{font-size:28px;margin-top:29px}summary{font:19px Georgia;cursor:pointer;margin:0;padding:12px 0}details{border-bottom:1px solid #ffe1dc33}p{margin:6px 0 17px;color:#dfd5e5}button,input,textarea{font:inherit;border-radius:10px;border:1px solid #ffe1dc40;background:#171329;color:#ffede2;padding:10px}input,textarea{display:block;width:100%;margin:5px 0 12px;min-width:0}input[type=file]{font-size:14px}textarea{resize:vertical}button,::file-selector-button{cursor:pointer}button,::file-selector-button{background:#ffd2c6;color:#372236;font-weight:600;border:0;padding:11px 16px;border-radius:30px}::file-selector-button{padding:7px 10px;margin-right:9px}.dim{background:#342b49;color:#ffe8d3;border:1px solid #ffdbb84d}button:disabled{opacity:.6}label{font-size:15px;color:#fff0da;display:block;margin:12px 0}article{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;min-width:0}
+nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:center;padding:14px 9px}
+iframe{width:100%;border:none;flex:1;min-height:0;background:#111126}
+#output{color:#ffda9b;display:block;font-size:15px;margin-top:12px}
+a{color:#ffd1ca}
+
+ul{padding-left:14px}li{margin:7px 0;overflow-wrap:anywhere}li button{font-size:13px;margin:0 5px;padding:4px 9px}
+#ready{display:block;padding:10px 0}#ready[hidden]{display:none}
+@media(max-width:850px){main{display:flex;flex-direction:column}article{position:relative;order:-1;height:96svh}nav button{font-size:14px;padding:9px 11px}}
+</style></head>
+<body>
+<main>
+<aside>
+<h1>Stiva’s mixtape</h1>
+<p>Preview the gift here. Only the exported copy is for Stiva. It opens on 29 December 2026 at midnight in Derby.</p>
+<button id="export">Export gift</button><a id="ready" hidden download="For-Stiva.html">Save the finished HTML file</a><output id="output">Each tape has Spotify search links. Add audio files to play songs directly in the gift instead.</output>
+<h2>Letter music</h2>
+<label>Enchanted (Taylor’s Version)<input id="letterSong" type="file" accept="audio/*,.mp3,.m4a"></label>
+<p>Starts only when the seal opens. Fades to 40% over four seconds and stops when she leaves the letter.</p>
+<h2>Fill the tapes</h2>
+<p>Add MP3s or other browser-compatible audio. The first song on the first filled tape starts on Press play. Select multiple files together, or add more later. Each tape flips over to reveal your note.</p>
+<div id="tapes"></div>
+<label>Spotify playlist link (optional)<input id="spotify" type="url" placeholder="https://open.spotify.com/playlist/…"></label>
+<label>Hidden voice message (optional)<input id="voice" type="file" accept="audio/*,.m4a,.mp3,.wav"></label>
+<p>The hidden track appears only if you add a recording.</p>
+<h2>Make it personal</h2>
+<div id="notes"></div>
+<label>Birthday letter<textarea id="letter" rows="12"></textarea></label>
+<p>The first paragraph is the heading. Leave a blank line between paragraphs.</p>
+<p>Everything stays in this browser tab until you export. Save before closing it. Use audio you have permission to share. Small compressed files work best on phones.</p>
+</aside>
+<article><nav><button id="try">Preview gift</button><button id="count" class="dim">12s countdown</button><button id="mobile" class="dim">Phone view</button></nav>
+<iframe title="Gift preview" allow="microphone; autoplay" allowfullscreen></iframe></article>
+</main>
+<script type="application/json" id="config">__DATA__</script>
+<script type="application/json" id="template">__TEMPLATE__</script>
+<script>
+const $=q=>document.querySelector(q),cfg=JSON.parse($('#config').textContent),template=JSON.parse($('#template').textContent);
+const files=cfg.tapes.map(()=>[]),frame=$('iframe'),out=$('#output'),save=$('#ready');
+let url='',tmp=[],revision=0;
+const create=(name,parent,text)=>{const el=document.createElement(name);if(text)el.textContent=text;parent.append(el);return el};
+function reset(){
+ revision++;
+ if(url)URL.revokeObjectURL(url);
+ save.hidden=true;url='';
+ const total=[...files.flat(),...$('#voice').files,...$('#letterSong').files].reduce((n,f)=>n+f.size,0);
+ out.textContent=files.flat().length+' songs · '+(total/1048576).toFixed(1)+' MB of audio. '+(total>40*1048576?'Large gift. Use shorter files if a phone struggles to load it.':'Preview again to see edits.')
+}
+function field(parent,title,txt,apply,rows=0){
+ const wrap=create('label',parent,title),f=create(rows?'textarea':'input',wrap);
+ if(rows)f.rows=rows;f.value=txt;f.oninput=()=>{apply(f.value);reset()}
+}
+cfg.tapes.forEach((t,i)=>{
+ const d=create('details',$('#tapes'));create('summary',d,(i+1)+' · '+t.name);
+ field(d,'Title',t.name,v=>t.name=v);field(d,'On the back',t.note,v=>t.note=v,3);
+ field(d,'Spotify suggestions, one song and artist per line',t.picks.join('\n'),v=>t.picks=v.split(/\n/).map(s=>s.trim()).filter(Boolean),4);
+ const f=create('input',d);f.type='file';f.accept='audio/*,.m4a,.mp3,.wav';f.multiple=true;f.setAttribute('aria-label','Songs for tape '+(i+1));
+ const list=create('ul',d);
+ function redraw(){
+  list.replaceChildren();
+  files[i].forEach((s,j)=>{const li=create('li',list,s.name+' ');const b=create('button',li,'Remove');b.onclick=()=>{files[i].splice(j,1);redraw();reset()}})
+ }
+ f.onchange=()=>{files[i].push(...f.files);f.value='';redraw();reset()}
+});
+cfg.notes.forEach((a,i)=>{
+ const d=create('details',$('#notes'));create('summary',d,'Lily '+(i+1)+' · '+a[0]);field(d,'Title',a[0],v=>a[0]=v);field(d,'Message',a[1],v=>a[1]=v,4)
+});
+$('#letter').value=cfg.letter;
+$('#letter').oninput=$('#voice').onchange=$('#letterSong').onchange=$('#spotify').oninput=reset;
+function read(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)})}
+function pack(config){const data=JSON.stringify(config).replaceAll('<','\\u003c');return template.replace('__CONFIG__',()=>data)}
+async function build(mode){
+ const rev=revision,c=JSON.parse(JSON.stringify(cfg));
+ c.letter=$('#letter').value;c.spotify=$('#spotify').value.trim();
+ if(c.spotify&&!/^https:\/\/open\.spotify\.com\/playlist\//i.test(c.spotify)){out.textContent='Please use a Spotify playlist link, or leave it empty.';$('#spotify').focus();return}
+ const voice=$('#voice').files[0];
+ async function src(f){
+  if(!mode)return read(f);
+  const u=URL.createObjectURL(f);tmp.push(u);return u
+ }
+ if(mode){for(const u of tmp)URL.revokeObjectURL(u);tmp=[];c.preview=mode}
+ for(let i=0;i<6;i++){
+  for(const f of files[i])c.tapes[i].songs.push({name:f.name.replace(/\.[^.]+$/,''),src:await src(f)})
+ }
+ if(voice)c.voice=await src(voice);
+ if($('#letterSong').files[0])c.letterSong=await src($('#letterSong').files[0]);
+ if(rev!==revision){out.textContent='Settings changed. Please try again.';return}
+ if(mode){frame.srcdoc=pack(c);if(innerWidth<=850)window.scrollTo(0,0);return}
+ if(url)URL.revokeObjectURL(url);
+ const blob=new Blob([pack(c)],{type:'text/html;charset=utf-8'});
+ url=URL.createObjectURL(blob);save.href=url;save.hidden=false;save.click();
+ out.textContent='Gift ready · '+(blob.size/1048576).toFixed(1)+' MB. Only share the exported file. The midnight countdown is active until the birthday.'
+}
+$('#try').onclick=()=>build('open');$('#count').onclick=()=>build('timer');
+$('#mobile').onclick=e=>{const small=!frame.style.maxWidth;frame.style.maxWidth=small?'390px':'';frame.style.margin='0 auto';e.target.textContent=small?'Full width':'Phone view'};
+$('#export').onclick=async e=>{let b=e.target;b.disabled=true;out.textContent='Packing your gift…';try{await build('')}catch(err){out.textContent='Could not export. Try fewer or smaller audio files.'}finally{b.disabled=false}};
+build('open');
+</script></body></html>
