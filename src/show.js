@@ -25,24 +25,48 @@ for(let i=0;i<42;i++){
  const p=shape('b');p.style.cssText='left:'+Math.random()*98+'%;top:'+Math.random()*99+'%;animation-delay:-'+Math.random()*11+'s;animation-duration:'+(4+Math.random()*7)+'s';$('#air').append(p)
 }
 const unseal=Date.parse('2026-12-29T00:00:00Z');
-const demo=cfg.preview==='timer'?Date.now()+12000:cfg.preview==='open'?0:unseal;
-function tick(){
- if(opened)return;
- clearTimeout(timer);
- const ms=demo-Date.now();
- if(ms<=0){
-  opened=true;
-  $('#lock').hidden=true;$('#unlocked').hidden=false;$('nav').hidden=false;
-  if(queue.length)$('#tip').textContent='Headphones on, birthday girl.';
-  if(timer)burst();
-  return
- }
- const n=Math.ceil(ms/1000);
- const parts=[Math.floor(n/86400),Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60];
- all('#clock b').forEach((el,i)=>el.textContent=String(parts[i]).padStart(2,'0'));
- timer=setTimeout(tick,ms%1000||1000)
+let preludeDone=false,preludeStarted=false;
+function finishPrelude(){
+ if(preludeDone)return;
+ preludeDone=true;
+ openMusic(true);
+ const p=$('#prelude');
+ if(!p||p.hidden)return;
+ p.classList.add('fade-out');
+ setTimeout(()=>{p.hidden=true;p.classList.remove('fade-out')},850);
 }
-tick();document.addEventListener('visibilitychange',tick);window.addEventListener('pageshow',tick);
+function runPrelude(){
+ if(preludeStarted||preludeDone)return;
+ preludeStarted=true;
+ const p=$('#prelude'),num=$('#preludeClock b'),msg=$('#preludeMsg');
+ if(!p){preludeDone=true;return}
+ p.hidden=false;
+ let step=3;
+ num.textContent='0'+step;
+ const fast=setInterval(()=>{
+  step--;
+  num.classList.remove('pop');void num.offsetWidth;num.classList.add('pop');
+  num.textContent='0'+Math.max(0,step);
+  if(step<=0){
+   clearInterval(fast);
+   setTimeout(()=>{
+    $('#preludeClock').hidden=true;
+    msg.hidden=false;
+    msg.classList.add('show');
+    const auto=setTimeout(finishPrelude,2800);
+    p.addEventListener('click',()=>{clearTimeout(auto);finishPrelude()},{once:true});
+   },360);
+  }
+ },420);
+}
+function unlockNow(){
+ opened=true;
+ const lock=$('#lock');if(lock)lock.hidden=true;
+ $('#unlocked').hidden=false;$('nav').hidden=false;
+ if(queue.length)$('#tip').textContent='Headphones on, birthday girl.';
+ runPrelude();
+}
+unlockNow();
 function clickFx(duration=.09){
  if(muted)return;
  try{

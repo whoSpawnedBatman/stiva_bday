@@ -278,6 +278,23 @@ dialog.gold-tape{border-color:#f6d28b99;box-shadow:0 12px 72px #0008,0 0 38px #f
 dialog.gold-tape::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 25%,#ffe6a822 45%,#fff3d136 50%,#ffe6a822 55%,transparent 75%);background-size:240% 100%;animation:goldShimmer 2.8s ease-out 1 both}
 @keyframes goldShimmer{0%{background-position:140% 0;opacity:0}18%{opacity:1}100%{background-position:-80% 0;opacity:0}}
 
+/* Opening 3-2-1 prelude -> turn your volume up -> fade into main */
+body:has(#prelude:not([hidden])){overflow:hidden}
+#prelude{position:fixed;inset:0;width:100%;height:100vh;height:100svh;height:100dvh;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(24px + var(--top)) var(--edge) calc(24px + var(--bottom));box-sizing:border-box;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#352246,#121028 68%,#0b0a1a);color:var(--cream);text-align:center;opacity:1;transition:opacity .85s cubic-bezier(.22,.8,.28,1);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#prelude[hidden]{display:none!important}
+#prelude.fade-out{opacity:0;pointer-events:none}
+#preludeClock{display:flex;align-items:center;justify-content:center;width:100%}
+#preludeClock b{display:block;font:400 clamp(72px,24vw,138px)/1 Georgia,serif;letter-spacing:.04em;color:#ffeedd;text-shadow:0 0 38px #f5b99b55;font-variant-numeric:tabular-nums}
+#preludeClock b.pop{animation:preludePop .38s cubic-bezier(.22,.8,.28,1)}
+@keyframes preludePop{0%{transform:scale(1.16);opacity:.65}100%{transform:scale(1);opacity:1}}
+#preludeMsg{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:340px;margin:0;opacity:0;padding:0 8px}
+#preludeMsg[hidden]{display:none!important}
+#preludeMsg.show{animation:tapeFadeUp .6s cubic-bezier(.22,.8,.28,1) forwards}
+#preludeMsg .ico{width:clamp(34px,10vw,42px);height:clamp(34px,10vw,42px);color:#ffcfad;filter:drop-shadow(0 0 14px #ffc49c88);animation:preludePulse 1.8s ease-in-out infinite}
+#preludeMsg span{font:italic clamp(26px,7.5vw,42px)/1.2 Georgia,serif;color:#fff2e6;letter-spacing:-.01em;text-wrap:balance}
+#preludeMsg small{font:400 clamp(12px,3.2vw,14px)/1.4 var(--sans);color:#e9d6c6b8;letter-spacing:.1em;text-transform:uppercase}
+@keyframes preludePulse{50%{transform:scale(1.1);opacity:.78}}
+
 /* Mobile view polish across main sections and modals */
 html,body{max-width:100%;overflow-x:clip}
 @media(max-width:700px){
@@ -358,19 +375,17 @@ body #sky #landscape { pointer-events:none; }
   #collection button:active { transform:scale(.95) rotate(-1deg); }
   #air b:nth-child(4n) { display:block; }
 }
-@media (prefers-reduced-motion:no-preference) {
-  #sky #landscape { transform-origin:center bottom; animation:stivaBreathe 16s ease-in-out infinite alternate; }
-  #sky #air b { animation-name:stivaRise; animation-iteration-count:infinite; animation-direction:alternate; }
-  #intro:not(.loaded) #tapeMount svg { animation:stivaHover 5s ease-in-out infinite; }
-  #intro #start { animation:stivaHalo 3.5s ease-in-out infinite; }
-  #garden #flowers { transform-origin:50% 85%; animation:stivaUnfold .9s cubic-bezier(.18,.8,.2,1) both; }
-  #collection button { animation:stivaArrive .55s ease-out backwards; }
-  #collection button:nth-child(2){animation-delay:.075s}
-  #collection button:nth-child(3){animation-delay:.15s}
-  #collection button:nth-child(4){animation-delay:.225s}
-  #collection button:nth-child(5){animation-delay:.30s}
-  #collection button:nth-child(6){animation-delay:.375s}
-}
+#sky #landscape { transform-origin:center bottom; animation:stivaBreathe 16s ease-in-out infinite alternate; }
+#sky #air b { animation-name:stivaRise; animation-iteration-count:infinite; animation-direction:alternate; }
+#intro:not(.loaded) #tapeMount svg { animation:stivaHover 5s ease-in-out infinite; }
+#intro #start { animation:stivaHalo 3.5s ease-in-out infinite; }
+#garden #flowers { transform-origin:50% 85%; animation:stivaUnfold .9s cubic-bezier(.18,.8,.2,1) both; }
+#collection button { animation:stivaArrive .55s ease-out backwards; }
+#collection button:nth-child(2){animation-delay:.075s}
+#collection button:nth-child(3){animation-delay:.15s}
+#collection button:nth-child(4){animation-delay:.225s}
+#collection button:nth-child(5){animation-delay:.30s}
+#collection button:nth-child(6){animation-delay:.375s}
 @keyframes stivaBreathe { from{transform:scale(1)} to{transform:scale(1.045)} }
 @keyframes stivaRise { 0%{opacity:.18;transform:translate3d(-5px,14px,0) scale(.7)} 55%{opacity:1} 100%{opacity:.48;transform:translate3d(12px,-37px,0) scale(1.12)} }
 @keyframes stivaHover { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px) rotate(1.3deg)} }

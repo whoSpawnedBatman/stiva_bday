@@ -10,6 +10,10 @@
 <style>__STYLE__</style>
 </head>
 <body>
+<div id="prelude" aria-live="polite" hidden>
+ <div id="preludeClock" role="timer" aria-label="Countdown"><b>03</b></div>
+ <p id="preludeMsg" hidden><i data-icon="vol"></i><span>Turn your volume up</span><small>Tap anywhere to begin</small></p>
+</div>
 <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
 <symbol id="ic-tape" viewBox="0 0 32 24"><rect x="1" y="2" width="30" height="20" rx="3"/><rect x="6" y="6" width="20" height="8" rx="4"/><circle cx="10" cy="10" r="2"/><circle cx="22" cy="10" r="2"/><path d="M6 22l2-5h16l2 5"/></symbol>
@@ -36,9 +40,7 @@
 <div class="hardware"><div class="grill"></div><span class="bulb"></span><div class="mechanism"></div><div class="keys" aria-hidden="true"><b>Ⅱ</b><b>▶</b><b>■</b></div></div>
 <div id="tapeMount"></div><div class="glass"></div>
 </div>
-<div id="lock"><div id="clock" role="timer" aria-label="Time until your birthday"><span><b>00</b>Days</span><span><b>00</b>Hours</span><span><b>00</b>Minutes</span><span><b>00</b>Seconds</span></div>
-<p class="sub"><i data-icon="lock"></i> Opens at midnight in Derby</p></div>
-<div id="unlocked" hidden>
+<div id="unlocked">
 <button class="primary" id="start"><i data-icon="play"></i>Press play</button>
 <p class="sub" id="tip">A little something from miles away.</p>
 </div>
