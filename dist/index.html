@@ -353,6 +353,55 @@ section,#intro{padding-top:calc(62px + var(--top));padding-bottom:calc(22px + va
 #bouquet{width:min(64vw,28svh,240px)}
 #openSeal{width:min(74vw,38svh,300px);margin:14px auto 18px}
 }
+
+
+/* Append to src/look.css. Keep the prelude, dialogs and audio UI above the scene. */
+body { isolation:isolate; }
+body #sky { z-index:0; pointer-events:none; }
+body main { position:relative; z-index:1; }
+body #sky #air { z-index:2; pointer-events:none; }
+body #sky #landscape { pointer-events:none; }
+@media (max-width:760px) and (orientation:portrait) {
+  body #sky {
+    background:radial-gradient(ellipse at 70% 27%,#4a315f80,transparent 48%),
+      linear-gradient(#0c1029 0%,#211b41 40%,#694465 76%,#211735);
+  }
+  body #sky #landscape {
+    width:110%; left:-5%; bottom:0; height:60vh;
+    height:min(65lvh,116vw);
+    -webkit-mask-image:linear-gradient(transparent,#000 38%);
+    mask-image:linear-gradient(transparent,#000 38%);
+  }
+  body #sky:after {
+    background:radial-gradient(ellipse 58% 52% at 50% 60%,#100d2e77,transparent),
+      linear-gradient(transparent 65%,#130d2799);
+  }
+  body.story #sky:after { background-color:#120d2c52; }
+  #collection button, #greeting h2, #intro .sub, #progress {
+    text-shadow:0 2px 5px #130b27,0 1px 15px #0d0722;
+  }
+  #collection button:active { transform:scale(.95) rotate(-1deg); }
+  #air b:nth-child(4n) { display:block; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #sky #landscape { transform-origin:center bottom; animation:stivaBreathe 16s ease-in-out infinite alternate; }
+  #sky #air b { animation-name:stivaRise; animation-iteration-count:infinite; animation-direction:alternate; }
+  #intro:not(.loaded) #tapeMount svg { animation:stivaHover 5s ease-in-out infinite; }
+  #intro #start { animation:stivaHalo 3.5s ease-in-out infinite; }
+  #garden #flowers { transform-origin:50% 85%; animation:stivaUnfold .9s cubic-bezier(.18,.8,.2,1) both; }
+  #collection button { animation:stivaArrive .55s ease-out backwards; }
+  #collection button:nth-child(2){animation-delay:.075s}
+  #collection button:nth-child(3){animation-delay:.15s}
+  #collection button:nth-child(4){animation-delay:.225s}
+  #collection button:nth-child(5){animation-delay:.30s}
+  #collection button:nth-child(6){animation-delay:.375s}
+}
+@keyframes stivaBreathe { from{transform:scale(1)} to{transform:scale(1.045)} }
+@keyframes stivaRise { 0%{opacity:.18;transform:translate3d(-5px,14px,0) scale(.7)} 55%{opacity:1} 100%{opacity:.48;transform:translate3d(12px,-37px,0) scale(1.12)} }
+@keyframes stivaHover { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px) rotate(1.3deg)} }
+@keyframes stivaHalo { 50%{box-shadow:0 0 26px #ffbf8e77,0 0 0 8px #ffd0bb16} }
+@keyframes stivaUnfold { from{opacity:0;transform:scale(.79) rotate(-4deg)} to{opacity:1;transform:none} }
+@keyframes stivaArrive { from{opacity:0;transform:translateY(15px) rotate(-4deg)} to{opacity:1;transform:none} }
 #intro.loaded{position:relative;isolation:isolate}
 #intro.loaded #deck{width:min(45vw,36svh,355px);margin:12px auto clamp(30px,5svh,50px)}
 #greeting{animation:none;position:relative;width:100%;isolation:isolate}
