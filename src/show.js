@@ -26,40 +26,6 @@ for(let i=0;i<42;i++){
 }
 const unseal=Date.parse('2026-12-29T00:00:00Z');
 const demo=cfg.preview==='timer'?Date.now()+12000:cfg.preview==='open'?0:unseal;
-let preludeDone=false,preludeStarted=false;
-function finishPrelude(){
- if(preludeDone)return;
- preludeDone=true;
- openMusic(true);
- const p=$('#prelude');
- if(!p||p.hidden)return;
- p.classList.add('fade-out');
- setTimeout(()=>{p.hidden=true;p.classList.remove('fade-out')},reduce?0:850);
-}
-function runPrelude(){
- if(preludeStarted||preludeDone)return;
- preludeStarted=true;
- const p=$('#prelude'),num=$('#preludeClock b'),msg=$('#preludeMsg');
- if(!p||reduce){if(p)p.hidden=true;preludeDone=true;return}
- p.hidden=false;
- let step=3;
- num.textContent='0'+step;
- const fast=setInterval(()=>{
-  step--;
-  num.classList.remove('pop');void num.offsetWidth;num.classList.add('pop');
-  num.textContent='0'+Math.max(0,step);
-  if(step<=0){
-   clearInterval(fast);
-   setTimeout(()=>{
-    $('#preludeClock').hidden=true;
-    msg.hidden=false;
-    msg.classList.add('show');
-    const auto=setTimeout(finishPrelude,2800);
-    p.addEventListener('click',()=>{clearTimeout(auto);finishPrelude()},{once:true});
-   },360);
-  }
- },420);
-}
 function tick(){
  if(opened)return;
  clearTimeout(timer);
@@ -68,7 +34,7 @@ function tick(){
   opened=true;
   $('#lock').hidden=true;$('#unlocked').hidden=false;$('nav').hidden=false;
   if(queue.length)$('#tip').textContent='Headphones on, birthday girl.';
-  runPrelude();
+  if(timer)burst();
   return
  }
  const n=Math.ceil(ms/1000);
