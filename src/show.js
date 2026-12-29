@@ -5,7 +5,7 @@ const icon=id=>'<svg class="ico" aria-hidden="true" viewBox="'+(id==='tape'?'0 0
 const audio=$('#audio'),voice=$('#voice'),popup=$('#popup'),content=$('#content'),intro=$('#intro');
 const tapes=cfg.tapes,queue=tapes.flatMap((t,i)=>t.songs.map(song=>({...song,tape:i})));
 const card=$('#tapeMount'),colour=['#ef9ba4','#a09ed5','#86bdbb','#d694bd','#e5ae72','#c8b7d9'];
-const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const reduce=false;
 let opened=false,scene='intro',timer,current=-1,muted=false,ctx,chn=0,started=false,blown=false,keepAudio=false,bad=0;
 function shape(node,txt,cl){const el=document.createElement(node);if(txt!=null)el.textContent=txt;if(cl)el.className=cl;return el}
 function put(...nodes){content.append(...nodes)}

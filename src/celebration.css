@@ -35,7 +35,6 @@
 #intro #greeting .sub{margin:2px auto 10px;font-size:16px}
 #greeting .primary{min-height:44px;padding:10px 20px;font-size:15px}
 }
-@media(prefers-reduced-motion:reduce){#sparkName path{stroke-dasharray:none}#greeting .primary:before{display:none}}
 #greeting .primary{min-width:158px}
 .picks{width:100%;font:15px/1.35 var(--sans);color:var(--sun)}
 .picks a{font-size:16px;display:flex;align-items:center;justify-content:center;min-height:46px;padding:9px 0;border-bottom:1px solid #fff2df29;text-decoration:none;color:#ffe2da}
