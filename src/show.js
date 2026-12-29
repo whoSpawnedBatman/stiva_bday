@@ -221,7 +221,7 @@ $('#start').onclick=()=>{
  later(()=>{$('#greeting').hidden=false;celebrate();},940);
 };
 $('#close').onclick=()=>popup.close();
-popup.onclose=()=>{popup.classList.remove('tape-modal','gold-tape');clear()};
+popup.onclose=()=>{destroySpotifyControllers();popup.classList.remove('tape-modal','gold-tape');clear()};
 popup.onclick=e=>{if(e.target===popup){const r=popup.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)popup.close()}};
 $('#menu').onclick=()=>{
  clear();put(shape('h3','Chapters'));
@@ -238,21 +238,66 @@ function openBud(i,b){
  clickFx(.24);read.add(i);b.classList.add('read');progress();clear();
  put(shape('h3',cfg.notes[i][0]),shape('p',cfg.notes[i][1],'copy'),btn('Back to the garden',()=>popup.close()));reveal()
 }
-function spotifyEmbedUrl(raw){
+let spotifyApi=null,spotifyApiWaiters=[],spotifyApiLoading=false;
+let spotifyControllers=[],activeSpotify=new Set(),spotifyPausedBg=false,tapeSession=0;
+function pauseBgForSpotify(){
+ if(letterMusic&&!letterMusic.paused){
+  spotifyPausedBg=true;
+  saveSongTime();
+  letterMusic.pause();
+ }
+}
+function resumeBgAfterSpotify(){
+ if(spotifyPausedBg&&activeSpotify.size===0){
+  spotifyPausedBg=false;
+  if(voice.paused)openMusic(true);
+ }
+}
+function destroySpotifyControllers(){
+ tapeSession++;
+ spotifyControllers.forEach(c=>{try{c.destroy?.()}catch{}});
+ spotifyControllers=[];
+ activeSpotify.clear();
+ resumeBgAfterSpotify();
+}
+function loadSpotifyApi(cb){
+ if(spotifyApi){cb(spotifyApi);return}
+ spotifyApiWaiters.push(cb);
+ if(spotifyApiLoading)return;
+ spotifyApiLoading=true;
+ const prev=window.onSpotifyIframeApiReady;
+ window.onSpotifyIframeApiReady=API=>{
+  spotifyApi=API;
+  if(typeof prev==='function')try{prev(API)}catch{}
+  const list=spotifyApiWaiters.splice(0);
+  list.forEach(fn=>fn(API));
+ };
+ const s=document.createElement('script');
+ s.src='https://open.spotify.com/embed/iframe-api/v1';
+ s.async=true;
+ document.head.appendChild(s);
+}
+loadSpotifyApi(()=>{});
+function spotifyTrackId(raw){
  if(!raw||typeof raw!=='string')return '';
  const s=raw.trim();
  if(!s)return '';
  const uri=s.match(/^spotify:track:([A-Za-z0-9]{15,30})$/i);
- if(uri)return 'https://open.spotify.com/embed/track/'+uri[1]+'?utm_source=generator&theme=0';
+ if(uri)return uri[1];
  try{
   const u=new URL(s);
   if(u.hostname!=='open.spotify.com'&&u.hostname!=='play.spotify.com')return '';
   const m=u.pathname.match(/^\/(?:intl-[a-z-]+\/)?(?:embed\/)?track\/([A-Za-z0-9]{15,30})\/?$/i);
-  if(!m)return '';
-  return 'https://open.spotify.com/embed/track/'+m[1]+'?utm_source=generator&theme=0';
+  return m?m[1]:'';
  }catch{return ''}
 }
+function spotifyEmbedUrl(raw){
+ const id=spotifyTrackId(raw);
+ return id?'https://open.spotify.com/embed/track/'+id+'?utm_source=generator&theme=0':'';
+}
 function tapeInfo(i){
+ destroySpotifyControllers();
+ const mySession=tapeSession;
  clear();clickFx();
  audio.pause();
  popup.classList.add('tape-modal');
@@ -270,17 +315,51 @@ function tapeInfo(i){
  if(tracks.length){
   const list=shape('div',null,'tape-players');
   for(const track of tracks){
-   const embed=spotifyEmbedUrl(track?.url);
-   if(embed){
-    const frame=document.createElement('iframe');
-    frame.className='spotify-embed';
-    frame.src=embed;
-    frame.width='100%';
-    frame.height='152';
-    frame.title=track.title||tape.name;
-    frame.loading='lazy';
-    frame.allow='encrypted-media; fullscreen; picture-in-picture';
-    list.append(frame);
+   const id=spotifyTrackId(track?.url);
+   const embed=id?'https://open.spotify.com/embed/track/'+id+'?utm_source=generator&theme=0':'';
+   if(id){
+    const holder=shape('div',null,'spotify-slot');
+    list.append(holder);
+    const mountFallback=()=>{
+     if(mySession!==tapeSession||holder.childElementCount)return;
+     const frame=document.createElement('iframe');
+     frame.className='spotify-embed';
+     frame.src=embed;
+     frame.width='100%';
+     frame.height='152';
+     frame.title=track.title||tape.name;
+     frame.loading='lazy';
+     frame.allow='encrypted-media; fullscreen; picture-in-picture';
+     holder.append(frame);
+    };
+    const mountApi=API=>{
+     if(mySession!==tapeSession)return;
+     holder.replaceChildren();
+     API.createController(holder,{uri:'spotify:track:'+id,width:'100%',height:152,theme:0},controller=>{
+      if(mySession!==tapeSession){try{controller.destroy?.()}catch{}return}
+      spotifyControllers.push(controller);
+      const iframe=holder.querySelector('iframe');
+      if(iframe){iframe.className='spotify-embed';iframe.title=track.title||tape.name;iframe.allow='encrypted-media; fullscreen; picture-in-picture'}
+      controller.addListener('playback_update',e=>{
+       if(mySession!==tapeSession)return;
+       const paused=e?.data?.isPaused;
+       if(paused===false){
+        activeSpotify.add(id);
+        spotifyControllers.forEach(other=>{if(other!==controller)try{other.pause?.()}catch{}});
+        pauseBgForSpotify();
+       }else if(paused===true){
+        activeSpotify.delete(id);
+        if(activeSpotify.size===0)resumeBgAfterSpotify();
+       }
+      });
+     });
+    };
+    if(spotifyApi){
+     mountApi(spotifyApi);
+    }else{
+     mountFallback();
+     loadSpotifyApi(API=>{if(mySession===tapeSession)mountApi(API)});
+    }
    }else{
     const slot=shape('div',null,'spotify-placeholder');
     slot.append(shape('span',track?.title||tape.name,'track-name'));
